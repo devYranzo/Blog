@@ -32,12 +32,4 @@ export default defineConfig({
       },
     },
   ],
-  i18n: {
-    locales: ["es", "en", "eu"],
-    defaultLocale: "es",
-    routing: {
-      prefixDefaultLocale: true,
-      redirectToDefaultLocale: true,
-    },
-  },
 });

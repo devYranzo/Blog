@@ -1,14 +1,10 @@
 ---
-import { getRelativeLocaleUrl } from 'astro:i18n';
 import { SITE_TITLE } from '../consts';
-import { getTranslations, type Locale } from '../i18n';
+import { t } from '../strings';
 import HeaderLink from './HeaderLink.astro';
 import ThemeIcon from './ThemeIcon.astro';
 
-const lang = (Astro.currentLocale ?? 'es') as Locale;
-const t = getTranslations(lang);
-
-const homeUrl = getRelativeLocaleUrl(lang);
+const homeUrl = '/';
 const aboutUrl = 'https://www.enekoyranzo.dev/#aboutme';
 ---
 

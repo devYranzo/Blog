@@ -1,25 +1,22 @@
 ---
 import CategoryIcon from './CategoryIcon.astro';
-import { categories, getCategory } from '../data/categories';
+import { getCategory } from '../data/categories';
 
 interface Props {
 	categoriesList: string[];
 	label: string;
 	allLabel: string;
-	translations: Record<string, string>;
 }
 
 const {
 	categoriesList,
 	label,
 	allLabel,
-	translations,
 } = Astro.props;
 
 const allIcon = getCategory('all');
 
-const getLabel = (category: string) =>
-	translations[category] ?? category;
+const getLabel = (category: string) => getCategory(category).label;
 ---
 
 <div

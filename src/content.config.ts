@@ -1,8 +1,11 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { categoryKeys } from "./data/categories";
 
 const blog = defineCollection({
+  // The URL of a post is /writeups/<path without extension>/,
+  // e.g. src/content/blog/hackthebox/lame.mdx -> /writeups/hackthebox/lame/
   loader: glob({ base: "./src/content/blog", pattern: "**/*.{md,mdx}" }),
   schema: ({ image }) =>
     z.object({
@@ -12,17 +15,8 @@ const blog = defineCollection({
       updatedDate: z.coerce.date().optional(),
       heroImage: z.optional(image()),
 
-      // Language of this translation.
-      lang: z.enum(["es", "en", "eu"]),
-
-      // Public URL of this translation.
-      slug: z.string(),
-
-      // Identifies the article shared by all translations.
-      translationKey: z.string(),
-
-      // Categories shared by the different translations.
-      categories: z.array(z.string()).default([]),
+      // CTF platform. Must be a key of src/data/categories.ts.
+      platform: z.enum(categoryKeys),
     }),
 });
 

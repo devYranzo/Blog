@@ -8,47 +8,62 @@ export type CategoryIcon =
   | "tag";
 
 export interface CategoryDefinition {
+  label: string;
   icon: CategoryIcon;
   color: string;
 }
 
+// Categories are the platforms the CTFs come from.
+// To add one: add an entry here and use its key as `platform` in a post.
 export const categories = {
-  development: {
-    icon: "code",
-    color: "59, 130, 246",
+  hackthebox: {
+    label: "Hack The Box",
+    icon: "server",
+    color: "101, 163, 13",
   },
 
-  tools: {
-    icon: "wrench",
-    color: "234, 179, 8",
-  },
-
-  frontend: {
+  hackmyvm: {
+    label: "HackMyVM",
     icon: "monitor",
     color: "6, 182, 212",
   },
 
-  backend: {
-    icon: "server",
+  tryhackme: {
+    label: "TryHackMe",
+    icon: "rocket",
+    color: "239, 68, 68",
+  },
+
+  vulnhub: {
+    label: "VulnHub",
+    icon: "wrench",
     color: "139, 92, 246",
   },
 
-  devops: {
-    icon: "rocket",
-    color: "16, 185, 129",
+  dockerlabs: {
+    label: "DockerLabs",
+    icon: "code",
+    color: "59, 130, 246",
   },
 
-  architecture: {
-    icon: "architecture",
-    color: "244, 63, 94",
+  other: {
+    label: "Other",
+    icon: "tag",
+    color: "107, 114, 128",
   },
 } satisfies Record<string, CategoryDefinition>;
 
 export type CategoryKey = keyof typeof categories;
 
+export const categoryKeys = Object.keys(categories) as [
+  CategoryKey,
+  ...CategoryKey[],
+];
+
 export function getCategory(category: string): CategoryDefinition {
   return (
     categories[category as CategoryKey] ?? {
+      label: category,
       icon: "tag",
       color: "107, 114, 128",
     }

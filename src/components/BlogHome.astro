@@ -10,49 +10,24 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 import CategoryFilter from './CategoryFilter.astro';
 import CategoryIcon from './CategoryIcon.astro';
-import LanguageFilter from './LanguageFilter.astro';
 
 import FormattedDate from './FormattedDate.astro';
 import { getCategory } from '../data/categories';
-import { getTranslations } from '../i18n';
-
-interface Props {
-	lang: 'es' | 'en' | 'eu';
-}
-
-const { lang } = Astro.props;
-
-const t = getTranslations(lang);
+import { t } from '../strings';
 
 const posts = (await getCollection('blog'))
-	.filter((post) => post.data.lang === lang)
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
 const categories = [
-	...new Set(posts.flatMap((post) => post.data.categories)),
+	...new Set(posts.map((post) => post.data.platform)),
 ].sort();
 
-// SEO: Generate alternate links for each language version of the blog home page
-const alternateLinks = [
-	{
-		lang: 'es',
-		url: new URL('/es/', Astro.site).href,
-	},
-	{
-		lang: 'en',
-		url: new URL('/en/', Astro.site).href,
-	},
-	{
-		lang: 'eu',
-		url: new URL('/eu/', Astro.site).href,
-	},
-];
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang="en">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} alternates={alternateLinks} />
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 
 		<style>
 			main {
@@ -340,6 +315,18 @@ const alternateLinks = [
 			}
 
 			/* --------------------------------
+			 * Cards without hero image (text only)
+			 * -------------------------------- */
+
+			.post-list li:is(:first-child, :not(:first-child)) .post-card.no-image {
+				min-height: 0;
+			}
+
+			.post-list li:is(:first-child, :not(:first-child)) .post-card.no-image .post-content {
+				width: 100%;
+			}
+
+			/* --------------------------------
 			 * Responsive
 			 * -------------------------------- */
 
@@ -440,15 +427,10 @@ const alternateLinks = [
 				<div class="blog-controls">
 					<div class="filtros">
 						<div class="filter-form">
-							<LanguageFilter currentLang={lang} label={t.blog.selectLanguage} />
-						</div>
-
-						<div class="filter-form">
 							<CategoryFilter
 								categoriesList={categories}
 								label={t.blog.allCategories}
 								allLabel={t.blog.allCategories}
-								translations={t.blog.categories}
 							/>
 						</div>
 					</div>
@@ -486,43 +468,31 @@ const alternateLinks = [
 									<li
 										data-title={post.data.title.toLowerCase()}
 										data-description={post.data.description.toLowerCase()}
-										data-categories={post.data.categories.join(' ').toLowerCase()}
+										data-categories={post.data.platform}
 									>
-										<article class="post-card">
-											<a href={`/${post.data.lang}/${post.data.slug}/`}>
-												<div class="post-image">
-													{post.data.heroImage && (
-														<Image width={960} src={post.data.heroImage} alt="" />
+										<article class:list={['post-card', { 'no-image': !post.data.heroImage }]}>
+											<a href={`/writeups/${post.id}/`}>
+												{post.data.heroImage && (
+														<div class="post-image">
+															<Image width={960} src={post.data.heroImage} alt="" />
+														</div>
 													)}
-												</div>
 
 												<div class="post-content">
 													<h2 class="post-title">{post.data.title}</h2>
 													<p class="post-description">{post.data.description}</p>
 
-													{post.data.categories.length > 0 && (
-														<div class="post-categories">
-															{post.data.categories.map((category) => {
-																const definition = getCategory(category);
-
-																return (
-																	<span
-																		class="post-category"
-																		style={`--category-color: ${definition.color}`}
-																	>
-																		<span class="post-category-icon">
-																			<CategoryIcon icon={definition.icon} size={14} />
-																		</span>
-																		<span>
-																			{t.blog.categories[
-																				category as keyof typeof t.blog.categories
-																			] ?? category}
-																		</span>
-																	</span>
-																);
-															})}
-														</div>
-													)}
+													<div class="post-categories">
+														<span
+															class="post-category"
+															style={`--category-color: ${getCategory(post.data.platform).color}`}
+														>
+															<span class="post-category-icon">
+																<CategoryIcon icon={getCategory(post.data.platform).icon} size={14} />
+															</span>
+															<span>{getCategory(post.data.platform).label}</span>
+														</span>
+													</div>
 
 													<p class="post-date">
 														<svg
