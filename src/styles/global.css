@@ -162,6 +162,30 @@ pre > code {
   all: unset;
 }
 
+/**************************************
+ * Code block colors
+ *
+ * Syntax highlighting uses Shiki's "css-variables" theme (see astro.config.mjs),
+ * so these are the only values to change to recolor code. Same palette in
+ * light and dark mode: code blocks are dark in both.
+ **************************************/
+
+:root {
+  --astro-code-foreground: #e6edf3;
+  --astro-code-background: #0d1117;
+
+  --astro-code-token-comment: #7d8590;
+  --astro-code-token-punctuation: #8b949e;
+
+  --astro-code-token-function: #4c55ff; /* commands: nmap, ssh, curl... */
+  --astro-code-token-keyword: #ff7b72; /* if, for, sudo... */
+  --astro-code-token-constant: #ffa657; /* flags, numbers, options */
+  --astro-code-token-string: #f2cc60;
+  --astro-code-token-string-expression: #e3b341;
+  --astro-code-token-parameter: #39c5bb; /* variables, arguments */
+  --astro-code-token-link: #39c5bb;
+}
+
 blockquote {
   border-left: 4px solid var(--accent);
   padding: 0 0 0 20px;

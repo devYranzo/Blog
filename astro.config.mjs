@@ -8,6 +8,10 @@ import { defineConfig, fontProviders } from "astro/config";
 export default defineConfig({
   site: "https://blog.enekoyranzo.dev",
   integrations: [mdx(), sitemap()],
+  markdown: {
+    // Code colors come from CSS variables (--astro-code-*), see src/styles/global.css
+    shikiConfig: { theme: "css-variables" },
+  },
   fonts: [
     {
       provider: fontProviders.local(),

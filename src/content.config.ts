@@ -2,6 +2,7 @@ import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { categoryKeys } from "./data/categories";
+import { difficultyKeys } from "./data/difficulty";
 
 const blog = defineCollection({
   // The URL of a post is /writeups/<path without extension>/,
@@ -17,6 +18,9 @@ const blog = defineCollection({
 
       // CTF platform. Must be a key of src/data/categories.ts.
       platform: z.enum(categoryKeys),
+
+      // Optional. Must be a key of src/data/difficulty.ts.
+      difficulty: z.enum(difficultyKeys).optional(),
     }),
 });
 

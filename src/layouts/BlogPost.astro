@@ -5,6 +5,7 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import PostBadges from '../components/PostBadges.astro';
 import { t } from '../strings';
 
 type Props = CollectionEntry<'blog'>['data'];
@@ -15,6 +16,8 @@ const {
 	pubDate,
 	updatedDate,
 	heroImage,
+	platform,
+	difficulty,
 } = Astro.props;
 
 ---
@@ -148,7 +151,15 @@ const {
 				line-height: 1.15;
 			}
 
-			.article-divider {
+				.article-badges {
+					display: flex;
+					flex-wrap: wrap;
+					justify-content: center;
+					gap: 0.5rem;
+					margin-top: 1.25rem;
+				}
+
+				.article-divider {
 				width: 70px;
 				height: 3px;
 				margin: 1.75rem auto 0;
@@ -197,27 +208,86 @@ const {
 			}
 
 			/* --------------------------------
-			 * Code
-			 * -------------------------------- */
+				 * Code
+				 * -------------------------------- */
 
-			.article-content :global(pre) {
-				margin: 2rem 0;
-				padding: 1.5rem;
-				overflow-x: auto;
-				background: rgb(var(--gray-light));
-				border: 1px solid rgba(var(--gray), 15%);
-				border-radius: 12px;
-			}
+				.article-content :global(.code-block) {
+					position: relative;
+					margin: 2rem 0;
+				}
 
-			.article-content :global(code) {
-				border-radius: 4px;
-			}
+				.article-content :global(pre) {
+					margin: 0;
+					padding: 1.5rem;
+					overflow-x: auto;
+					border: 1px solid rgba(var(--gray), 15%);
+					border-radius: 12px;
+					line-height: 1.6;
+				}
 
-			.article-content :global(pre code) {
-				background: transparent;
-			}
+				.article-content :global(code) {
+					border-radius: 4px;
+				}
 
-			/* --------------------------------
+				.article-content :global(pre code) {
+					background: transparent;
+				}
+
+				/* Copy button (added by the script at the bottom of this file) */
+
+				.article-content :global(.copy-button) {
+					position: absolute;
+					top: 0.6rem;
+					right: 0.6rem;
+					display: inline-flex;
+					align-items: center;
+					gap: 0.35rem;
+					padding: 0.3rem 0.6rem;
+					color: #c9d1d9;
+					font: inherit;
+					font-size: 0.75rem;
+					font-weight: 600;
+					line-height: 1.2;
+					cursor: pointer;
+					background: rgba(255, 255, 255, 8%);
+					border: 1px solid rgba(255, 255, 255, 16%);
+					border-radius: 8px;
+					opacity: 0;
+					transition:
+						opacity 0.15s ease,
+						background 0.15s ease,
+						color 0.15s ease;
+				}
+
+				.article-content :global(.code-block:hover .copy-button),
+				.article-content :global(.copy-button:focus-visible),
+				.article-content :global(.copy-button[data-copied]) {
+					opacity: 1;
+				}
+
+				.article-content :global(.copy-button:hover) {
+					background: rgba(255, 255, 255, 16%);
+				}
+
+				.article-content :global(.copy-button[data-copied]) {
+					color: #7ee787;
+					border-color: rgba(126, 231, 135, 50%);
+				}
+
+				.article-content :global(.copy-button svg) {
+					width: 14px;
+					height: 14px;
+					flex-shrink: 0;
+				}
+
+				/* No hover on touch devices: keep the button visible */
+				@media (hover: none) {
+					.article-content :global(.copy-button) {
+						opacity: 1;
+					}
+				}
+
+				/* --------------------------------
 			 * Blockquotes
 			 * -------------------------------- */
 
@@ -343,11 +413,14 @@ const {
 					font-size: 0.85rem;
 				}
 
-				.article-content :global(pre) {
-					margin-left: -0.5rem;
-					margin-right: -0.5rem;
-					border-radius: 8px;
-				}
+				.article-content :global(.code-block) {
+						margin-left: -0.5rem;
+						margin-right: -0.5rem;
+					}
+
+					.article-content :global(pre) {
+						border-radius: 8px;
+					}
 
 				.back-to-top {
 					right: 1rem;
@@ -418,6 +491,10 @@ const {
 
 						<h1 class="article-title">{title}</h1>
 
+						<div class="article-badges">
+							<PostBadges platform={platform} difficulty={difficulty} size="md" />
+						</div>
+
 						<hr class="article-divider" />
 					</div>
 				</header>
@@ -446,5 +523,71 @@ const {
 		</a>
 
 		<Footer />
+
+		<script>
+			import { t } from '../strings';
+
+			const COPY_ICON =
+				'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+			const CHECK_ICON =
+				'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+
+			async function copyText(text: string): Promise<boolean> {
+				try {
+					await navigator.clipboard.writeText(text);
+					return true;
+				} catch {
+					// Fallback for non-secure contexts / older browsers
+					const area = document.createElement('textarea');
+					area.value = text;
+					area.style.position = 'fixed';
+					area.style.opacity = '0';
+					document.body.appendChild(area);
+					area.select();
+					const ok = document.execCommand('copy');
+					area.remove();
+					return ok;
+				}
+			}
+
+			document
+				.querySelectorAll<HTMLPreElement>('.article-content pre')
+				.forEach((pre) => {
+					const wrapper = document.createElement('div');
+					wrapper.className = 'code-block';
+					pre.parentNode?.insertBefore(wrapper, pre);
+					wrapper.appendChild(pre);
+
+					const button = document.createElement('button');
+					button.type = 'button';
+					button.className = 'copy-button';
+					button.setAttribute('aria-label', t.blog.copyCode);
+
+					const render = (copied: boolean) => {
+						button.innerHTML =
+							(copied ? CHECK_ICON : COPY_ICON) +
+							`<span>${copied ? t.blog.copied : t.blog.copy}</span>`;
+					};
+					render(false);
+
+					let timer: number | undefined;
+					button.addEventListener('click', async () => {
+						const code = pre.querySelector('code') ?? pre;
+						const text = (code.textContent ?? '').replace(/\n$/, '');
+
+						if (!(await copyText(text))) return;
+
+						button.setAttribute('data-copied', '');
+						render(true);
+						window.clearTimeout(timer);
+						timer = window.setTimeout(() => {
+							button.removeAttribute('data-copied');
+							render(false);
+						}, 2000);
+					});
+
+					wrapper.appendChild(button);
+				});
+		</script>
 	</body>
 </html>

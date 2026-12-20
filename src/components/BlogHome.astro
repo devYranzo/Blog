@@ -9,10 +9,9 @@ import Header from './Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 import CategoryFilter from './CategoryFilter.astro';
-import CategoryIcon from './CategoryIcon.astro';
+import PostBadges from './PostBadges.astro';
 
 import FormattedDate from './FormattedDate.astro';
-import { getCategory } from '../data/categories';
 import { t } from '../strings';
 
 const posts = (await getCollection('blog'))
@@ -279,29 +278,6 @@ const categories = [
 				margin: 0 0 1rem 0;
 			}
 
-			.post-category {
-				display: inline-flex;
-				align-items: center;
-				gap: 0.35rem;
-				padding: 0.25rem 0.55rem;
-				border-radius: 999px;
-				background: rgba(var(--category-color), 12%);
-				color: rgb(var(--category-color));
-				font-size: 0.75rem;
-				font-weight: 600;
-				line-height: 1.2;
-			}
-
-			.post-category-icon {
-				display: inline-flex;
-				align-items: center;
-				justify-content: center;
-				flex-shrink: 0;
-			}
-
-			.post-category-icon :global(svg) {
-				display: block;
-			}
 
 			/* --------------------------------
 			 * Estados vacíos (sin posts / sin resultados de búsqueda)
@@ -483,16 +459,8 @@ const categories = [
 													<p class="post-description">{post.data.description}</p>
 
 													<div class="post-categories">
-														<span
-															class="post-category"
-															style={`--category-color: ${getCategory(post.data.platform).color}`}
-														>
-															<span class="post-category-icon">
-																<CategoryIcon icon={getCategory(post.data.platform).icon} size={14} />
-															</span>
-															<span>{getCategory(post.data.platform).label}</span>
-														</span>
-													</div>
+													<PostBadges platform={post.data.platform} difficulty={post.data.difficulty} />
+												</div>
 
 													<p class="post-date">
 														<svg

@@ -13,5 +13,9 @@ export const t = {
     allCategories: "All platforms",
     noPosts: "No writeups yet.",
     noResults: "No writeups match the current filters.",
+
+    copy: "Copy",
+    copied: "Copied!",
+    copyCode: "Copy code",
   },
 };
