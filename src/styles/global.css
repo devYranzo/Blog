@@ -190,7 +190,10 @@ blockquote {
   border-left: 4px solid var(--accent);
   padding: 0 0 0 20px;
   margin: 0;
-  font-size: 1.333em;
+}
+
+blockquote p {
+  margin-right: 20px;
 }
 
 hr {

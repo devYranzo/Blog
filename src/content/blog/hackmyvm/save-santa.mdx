@@ -2,6 +2,7 @@
 title: "Save Santa"
 description: "HackMyVM Christmas-themed machine exploited through SSH credentials discovered in local mail, followed by Wine-based root flag retrieval."
 pubDate: "2026-12-17"
+heroImage: "../../../assets/images/hackmyvm/save-santa.png"
 platform: "hackmyvm"
 difficulty: "easy"
 os: "linux"
@@ -9,47 +10,64 @@ os: "linux"
 
 ## Overview
 
-Save Santa is a Christmas-themed Linux machine from HackMyVM.
+Save Santa is a beginner-friendly Linux machine from HackMyVM. Nothing on it needs an exploit: the whole path comes from careful enumeration and from reading what the machine leaves lying around.
 
-The attack begins with network discovery and service enumeration. After identifying an HTTP service and an unusual high-numbered port, we discover an SSH-accessible account through information found in a local mail file.
+| | |
+|---|---|
+| **Platform** | HackMyVM |
+| **OS** | Linux |
+| **Difficulty** | Easy |
+| **Target** | `10.0.2.6` (my lab network) |
 
-Once connected as `alabaster`, we discover credentials for another user, `bill`, in an email stored under `/var/mail`. Finally, we use the available Wine installation to execute a Windows command and retrieve the root flag.
+**Attack path**
+
+1. Discover the host and scan it. The usual scan shows SSH and HTTP.
+2. While enumerating the website, it stops working and only the front page answers. That is the signal to scan again, and a full port scan now reveals a new service on a high port.
+3. That high port gives a shell as `alabaster` without asking for any authentication. User flag.
+4. `alabaster`'s local mailbox contains the SSH credentials of another user, `bill`.
+5. `bill` can run `wine` as root through `sudo`, which lets us run a Windows command as root and read the root flag.
 
 ## Reconnaissance
 
-First, we identify the hosts available on the target network:
+### Finding the target
+
+The machine runs in an isolated lab network, so the first step is to find out which host is alive. A ping sweep of the whole `/24` does it:
 
 ```bash
 fping -ag 10.0.2.0/24 2> /dev/null
 ```
 
-The target machine is identified as:
+`-g` expands the CIDR range into individual addresses, `-a` prints only the hosts that answer, and `2> /dev/null` hides the "unreachable" noise for all the others. The target is:
 
 ```text
 10.0.2.6
 ```
 
-We perform an initial Nmap scan:
+### First port scan
+
+Nmap with its default scripts (`-sC`) against the 1000 most common ports gives a quick overview:
 
 ```bash
 nmap -sC 10.0.2.6
 ```
 
-The scan reveals two interesting services:
+Two services are open:
 
 - **22/tcp:** SSH
 - **80/tcp:** HTTP
 
-The web server is titled `The Naughty Elves` and exposes an interesting entry in `robots.txt`:
+The default scripts also pull `robots.txt` from the web server, and it lists two paths the owner does not want crawled. Those are exactly the kind of paths worth looking at first:
 
 ```text
 /administration
 /santa
 ```
 
-We visit the website and find a Christmas-themed page indicating that the elves have compromised the website.
+The site itself is a Christmas-themed page, titled `The Naughty Elves`, claiming that the elves have taken over the website.
 
-Next, we enumerate web directories using Gobuster:
+### Web enumeration
+
+To see whether the web server hides anything else, we brute-force directories and common file extensions with Gobuster:
 
 ```bash
 gobuster dir -u http://10.0.2.6 \
@@ -57,209 +75,179 @@ gobuster dir -u http://10.0.2.6 \
 -x html,php,txt -r
 ```
 
-The scan identifies the existing `index.html` page and a JavaScript resource, but does not reveal a useful exploitation path.
+`dir` selects directory mode, `-w` is the wordlist, `-x` adds the extensions to try for every word, and `-r` follows redirects. The scan only finds `index.html` and a JavaScript file. That is suspicious, because the paths from `robots.txt` should exist.
 
-We then perform a more comprehensive port scan:
+### The website goes down
+
+Going back to the paths we already saw, nothing answers any more. `/santa`, which showed a login form earlier, and every other route stop responding. Only `/` still works, and it no longer shows the same page: now there is a picture of Santa wishing a Merry Christmas and a message saying that their systems are down and they are working on it.
+
+I am not sure what triggers this. It happened while I was fuzzing directories, so it may be caused by the fuzzing itself, or it may simply happen after some time. Either way, the page is part of the machine's story (the elves have taken the systems down), and it means the state of the machine has changed. Whatever opened as a result will not be in the scan we did before, so the next step is to scan again.
+
+### Full port scan
+
+Two reasons to scan again: the web has changed, and by default Nmap only checks the top 1000 ports. This time we scan all 65535 and also detect service versions:
 
 ```bash
 sudo nmap -sV -sC -p- 10.0.2.6
 ```
 
-The results show:
+`-p-` means every port and `-sV` fingerprints the services. Running as root also lets Nmap use the faster SYN scan. The result:
 
 - SSH running OpenSSH 9.0p1 on Ubuntu.
 - Apache HTTP Server on port 80.
-- An additional service listening on port **61940/tcp**.
+- An additional service on port **61940/tcp**.
+
+This is the interesting finding. As far as I could tell, this high port is only available once the "systems are down" screen is showing, which is why the first scan did not see it. A service on a random high port that was not there before is worth checking before anything else.
+
+> The port number is not fixed: another write-up of this machine reports a different one. Scan all ports instead of looking for this exact number, and if you do not see it, check that the website already shows the "systems are down" page and scan again.
 
 ## Initial Access
 
-The unusual port 61940 catches our attention.
-
-We connect to it using Netcat:
+Instead of guessing what runs on the port, we connect to it with Netcat, which opens a raw TCP connection and lets us talk to whatever is listening:
 
 ```bash
 nc 10.0.2.6 61940
 ```
 
-We receive a shell as the user `alabaster`.
-
-Let's check our current identity:
+There is no banner and no login. The service simply hands us a shell as the user `alabaster`. We check who we are:
 
 ```bash
 id
 ```
 
-Output:
-
 ```text
 uid=1001(alabaster) gid=1001(alabaster) groups=1001(alabaster),100(users)
 ```
 
-We list the current directory:
+We are in `alabaster`'s home directory, so we list it:
 
 ```bash
 ls
 ```
 
-There is an interesting file called `user.txt`.
+There is a `user.txt` file:
 
 ```bash
 cat user.txt
 ```
 
-The file contains ASCII art and the first flag:
+It contains some ASCII art and the first flag, which I leave out of this write-up.
 
-```text
-HMV{f3fda86e428cdaa3e33d207217665201}
-```
+This shell is a plain Netcat connection, with no terminal attached. It works for running commands, but interactive programs behave badly. That is a good reason to get a proper session on this machine later through SSH.
 
-## Privilege Escalation
+## Lateral Movement
 
-After obtaining the first flag, we start enumerating the system.
-
-First, we inspect the home directories and system users:
+With the user flag in hand, the goal is to become root. The usual first step is to look around the system for anything useful. We go up to the filesystem root and list it:
 
 ```bash
-cd ..
-cd ..
-ls
+cd ../../
+ls -la
 ```
 
-We can see the standard Linux filesystem directories.
-
-Next, we inspect the local user accounts:
+We see the standard Linux directories. Then we check which local accounts exist:
 
 ```bash
 cat /etc/passwd
 ```
 
-While exploring the system, we discover that the mail directory contains files belonging to local users:
+On Linux, local mail is stored under `/var/mail`, with one file per user. Mail left behind on a compromised machine is a classic place to find sensitive information, so we check it:
 
 ```bash
 ls /var/mail
 ```
 
-Output:
-
 ```text
 alabaster  root
 ```
 
-The mail file belonging to `alabaster` looks particularly interesting.
+We are `alabaster`, so we can read our own mailbox:
 
 ```bash
 cat /var/mail/alabaster
 ```
 
-Inside the email, we find a message from Santa explaining that the systems have been compromised.
-
-More importantly, the email contains credentials for another account:
+It is a message from Santa explaining that the systems have been compromised. More importantly, it contains the credentials of a second account and tells `alabaster` to hand them to Bill when he arrives:
 
 ```text
 Username: bill
 Password: JingleBellsPhishingSmellhackersGoAway
 ```
 
-The message explicitly tells Alabaster to provide these credentials to Bill when he arrives.
-
-### Accessing the bill account
-
-We use the discovered credentials to connect through SSH:
+SSH is open on port 22, so we try the credentials there. This also gives us a proper interactive session, which the Netcat shell could not:
 
 ```bash
 ssh bill@10.0.2.6
 ```
 
-After authentication, we verify our identity:
+We confirm that the login worked:
 
 ```bash
 whoami
 ```
 
-Output:
-
 ```text
 bill
 ```
 
-We now have access to the `bill` account.
+## Privilege Escalation
 
-### Investigating sudo permissions
-
-Next, we check the commands that the user can execute with sudo:
+The first question on any Linux machine once we have a user is what that user is allowed to run as root:
 
 ```bash
 sudo -l
 ```
 
-The output indicates that Bill can execute commands without a password (`NOPASSWD`).
-
-One of the available commands is:
+The output shows that `bill` can run commands through `sudo` without a password (`NOPASSWD`), and one of them is:
 
 ```text
 /usr/bin/wine
 ```
 
-This is particularly interesting because Wine allows Windows executables to run on Linux.
+This is the key finding. Wine is a compatibility layer that runs Windows programs on Linux. If we can start it through `sudo`, whatever we execute inside Wine runs with root privileges too. Wine also exposes the Linux filesystem as drive `Z:`, so a Windows command can read any file on the machine, including those only root can open.
 
-We check the installed Wine version:
+We check the installed version:
 
 ```bash
 wine --version
 ```
 
-The output indicates that Wine32 is missing and suggests installing the required architecture:
-
 ```text
 wine-8.0 (Ubuntu 8.0~repack-4)
 ```
 
-We also inspect the Wine binary:
+Wine also warns that 32-bit support is not installed. That has no effect on what we need. We also look at what the binary actually is:
 
 ```bash
 ls -l /usr/bin/wine
 ```
 
-It points to the Wine alternative under `/etc/alternatives/wine`.
+It is a symbolic link to the Wine alternative under `/etc/alternatives/wine`, which is normal on Debian and Ubuntu systems.
 
-### Retrieving the root flag
+### Reading the root flag
 
-Since we can execute Wine through sudo, we use it to execute a Windows command as root.
-
-The target file is located at:
-
-```text
-/root/root.txt
-```
-
-We execute:
+The root flag is at `/root/root.txt`. Through Wine that file is `Z:\root\root.txt`, and `type` is the Windows equivalent of `cat`. We ask the Windows command interpreter to print it:
 
 ```bash
 sudo wine cmd /c "type Z:\\root\\root.txt"
 ```
 
-Wine reports some warnings about the missing graphical environment, but the command executes and prints the contents of the Windows-style command output.
+`cmd /c` runs a single command in the Windows command interpreter and exits. The backslashes are doubled because Bash collapses `\\` into a single `\` inside double quotes, so Wine receives `Z:\root\root.txt`.
 
-At the end of the output, we obtain the second flag:
+Wine prints several warnings about the missing graphical environment, but the command still runs as root. The second flag, the root flag, appears at the end of the output.
 
-```text
-HMV{67df9276f8aaa3f9f50b3e41fe5cbc53}
-```
+Reading a file was enough to finish the machine, but the same primitive allows more. Running a Windows payload through `sudo wine`, for example a reverse shell, would give a full root shell on the machine.
 
-## Flags
+## Mitigations
 
-| User | Flag |
-|---|---|
-| `alabaster` | `HMV{f3fda86e428cdaa3e33d207217665201}` |
-| `root` | `HMV{67df9276f8aaa3f9f50b3e41fe5cbc53}` |
+- **Unauthenticated shell service:** a service that gives a shell to anyone who connects should never be exposed. Remove it, or at least put authentication and a firewall rule in front of it.
+- **Credentials in email:** passwords must not be sent in plain text, even between local accounts. If they were, they should be changed immediately.
+- **Sudo rules:** do not allow runtimes and interpreters (`wine`, scripting languages, editors) through `sudo`, especially with `NOPASSWD`. They can all run arbitrary commands, so allowing one is the same as allowing root.
 
 ## Lessons learned
 
-- **Network enumeration:** Identifying unusual open ports can reveal services that are not immediately obvious.
-- **Web reconnaissance:** Checking `robots.txt` and enumerating directories can uncover hidden resources and additional attack surface.
-- **Information disclosure:** Local mail files can contain sensitive information, including credentials and internal communications.
-- **Credential reuse and lateral movement:** Credentials discovered in one user's environment can provide access to another account.
-- **Sudo enumeration:** Always inspect `sudo -l` to identify commands that can be executed with elevated privileges.
-- **Abusing interpreters:** Programs such as Wine can become privilege escalation vectors when configured with unrestricted sudo permissions.
-
-The most important takeaway from this machine is that seemingly harmless utilities and forgotten local files can expose a complete path from initial access to root privileges.
+- **Scan every port, and scan again when something changes:** the service that gave us the foothold was not in the default scan, and it was not even available at the beginning. The website going down was the signal that the machine had changed, and a new scan found what had opened.
+- **Unexpected behavior is information:** a site that stops answering, or answers differently, is not just an annoyance. Here it pointed directly to the next step.
+- **Check `robots.txt` and enumerate the web server,** but accept when they lead nowhere and move on to the next source.
+- **Local mail and home directories** often contain credentials and internal communications. Once inside, read what the system has stored.
+- **Reused or shared credentials** found in one account can open another, so always try them against the services that are exposed.
+- **`sudo -l` first:** it is the quickest way to learn whether a user can reach root, and the allowed program does not need to look dangerous to be dangerous. Wine runs Windows programs, but under `sudo` it is a way to run arbitrary commands as root.
