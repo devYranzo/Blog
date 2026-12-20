@@ -5,10 +5,10 @@ CTF writeups and cybersecurity notes, built with [Astro](https://astro.build). E
 ## Adding a writeup
 
 1. Copy `templates/writeup-template.mdx` to `src/content/blog/<platform>/<machine>.mdx`.
-2. Fill in the frontmatter. `platform` must be a key of `src/data/categories.ts`; `difficulty` is optional and must be a key of `src/data/difficulty.ts` (easy, medium, hard, insane).
+2. Fill in the frontmatter. `platform` must be a key of `src/data/categories.ts`; `difficulty` and `os` are optional: `difficulty` must be a key of `src/data/difficulty.ts` (easy, medium, hard, insane) and `os` a key of `src/data/os.ts` (linux, windows).
 3. The post is published at `/writeups/<platform>/<machine>/`.
 
-Platform and difficulty are shown as badges on the cards and in the writeup header. `heroImage` is optional; cards without one render as text-only.
+Platform, OS and difficulty are shown as badges on the cards and in the writeup header. `heroImage` is optional; cards without one render as text-only.
 
 ## Code blocks
 

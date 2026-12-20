@@ -1,18 +1,21 @@
 ---
 import { getCategory } from '../data/categories';
 import { getDifficulty } from '../data/difficulty';
+import { getOs } from '../data/os';
 import CategoryIcon from './CategoryIcon.astro';
 
 interface Props {
 	platform: string;
 	difficulty?: string;
+	os?: string;
 	size?: 'sm' | 'md';
 }
 
-const { platform, difficulty, size = 'sm' } = Astro.props;
+const { platform, difficulty, os, size = 'sm' } = Astro.props;
 
 const category = getCategory(platform);
 const level = difficulty ? getDifficulty(difficulty) : undefined;
+const system = os ? getOs(os) : undefined;
 const iconSize = size === 'md' ? 16 : 14;
 ---
 
@@ -25,6 +28,20 @@ const iconSize = size === 'md' ? 16 : 14;
 	</span>
 	<span>{category.label}</span>
 </span>
+
+{
+	system && (
+		<span
+			class:list={['badge', 'platform', size]}
+			style={`--badge-color: ${system.color}`}
+		>
+			<span class="icon">
+				<CategoryIcon icon={system.icon} size={iconSize} />
+			</span>
+			<span>{system.label}</span>
+		</span>
+	)
+}
 
 {
 	level && (

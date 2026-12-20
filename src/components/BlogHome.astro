@@ -11,16 +11,28 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import CategoryFilter from './CategoryFilter.astro';
 import PostBadges from './PostBadges.astro';
 
+import { getCategory } from '../data/categories';
+import { difficultyKeys, getDifficulty } from '../data/difficulty';
+import { getOs, osKeys } from '../data/os';
+
 import FormattedDate from './FormattedDate.astro';
 import { t } from '../strings';
 
 const posts = (await getCollection('blog'))
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
-const categories = [
-	...new Set(posts.map((post) => post.data.platform)),
-].sort();
+// Options only include values that at least one post uses.
+const platformOptions = [...new Set(posts.map((post) => post.data.platform))]
+	.map((value) => ({ value, ...getCategory(value) }))
+	.sort((a, b) => a.label.localeCompare(b.label));
 
+const difficultyOptions = difficultyKeys
+	.filter((value) => posts.some((post) => post.data.difficulty === value))
+	.map((value) => ({ value, icon: 'bars' as const, ...getDifficulty(value) }));
+
+const osOptions = osKeys
+	.filter((value) => posts.some((post) => post.data.os === value))
+	.map((value) => ({ value, ...getOs(value) }));
 ---
 
 <!doctype html>
@@ -85,8 +97,12 @@ const categories = [
 				flex-shrink: 0;
 			}
 
-			.search-input {
-				width: 220px;
+				.blog-controls > form {
+					margin-left: auto;
+				}
+
+				.search-input {
+					width: 220px;
 				font: inherit;
 				color: rgb(var(--gray-dark));
 				background: var(--background);
@@ -349,9 +365,22 @@ const categories = [
 					margin-bottom: 1.5rem;
 				}
 
-				.search-input {
-					width: 100%;
-				}
+					.blog-controls > form {
+						margin-left: 0;
+					}
+
+					.filtros {
+						width: 100%;
+						gap: 0.5rem;
+					}
+
+					.filtros .filter-form {
+						flex: 1 1 100%;
+					}
+
+					.search-input {
+						width: 100%;
+					}
 
 				.post-list {
 					gap: 1rem;
@@ -402,13 +431,41 @@ const categories = [
 			<section>
 				<div class="blog-controls">
 					<div class="filtros">
-						<div class="filter-form">
-							<CategoryFilter
-								categoriesList={categories}
-								label={t.blog.allCategories}
-								allLabel={t.blog.allCategories}
-							/>
-						</div>
+						{platformOptions.length > 0 && (
+							<div class="filter-form">
+								<CategoryFilter
+									name="platform"
+									options={platformOptions}
+									label={t.blog.allCategories}
+									allLabel={t.blog.allCategories}
+									allIcon="tag"
+								/>
+							</div>
+						)}
+
+						{difficultyOptions.length > 0 && (
+							<div class="filter-form">
+								<CategoryFilter
+									name="difficulty"
+									options={difficultyOptions}
+									label={t.blog.allDifficulties}
+									allLabel={t.blog.allDifficulties}
+									allIcon="bars"
+								/>
+							</div>
+						)}
+
+						{osOptions.length > 0 && (
+							<div class="filter-form">
+								<CategoryFilter
+									name="os"
+									options={osOptions}
+									label={t.blog.allSystems}
+									allLabel={t.blog.allSystems}
+									allIcon="monitor"
+								/>
+							</div>
+						)}
 					</div>
 
 					<form class="filter-form" onsubmit="return false">
@@ -444,7 +501,9 @@ const categories = [
 									<li
 										data-title={post.data.title.toLowerCase()}
 										data-description={post.data.description.toLowerCase()}
-										data-categories={post.data.platform}
+										data-platform={post.data.platform}
+										data-difficulty={post.data.difficulty ?? ''}
+										data-os={post.data.os ?? ''}
 									>
 										<article class:list={['post-card', { 'no-image': !post.data.heroImage }]}>
 											<a href={`/writeups/${post.id}/`}>
@@ -459,7 +518,11 @@ const categories = [
 													<p class="post-description">{post.data.description}</p>
 
 													<div class="post-categories">
-													<PostBadges platform={post.data.platform} difficulty={post.data.difficulty} />
+													<PostBadges
+													platform={post.data.platform}
+													os={post.data.os}
+													difficulty={post.data.difficulty}
+												/>
 												</div>
 
 													<p class="post-date">
@@ -492,13 +555,11 @@ const categories = [
 
 		<script>
 			const searchInput = document.querySelector('#blog-search');
-			const categoryFilter = document.querySelector<HTMLElement>('[data-category-filter]');
 			const postList = document.querySelector<HTMLElement>('#post-list');
 			const noResults = document.querySelector<HTMLElement>('#no-results');
 
 			if (
 				!(searchInput instanceof HTMLInputElement) ||
-				!categoryFilter ||
 				!postList ||
 				!noResults
 			) {
@@ -506,7 +567,8 @@ const categories = [
 			} else {
 				const postItems = Array.from(postList.querySelectorAll<HTMLLIElement>(':scope > li'));
 
-				let selectedCategory = '';
+				// One entry per dropdown (the `name` prop of CategoryFilter = data-* attribute of the card).
+				const selected: Record<string, string> = { platform: '', difficulty: '', os: '' };
 
 				const filterPosts = () => {
 					const searchTerm = searchInput.value.trim().toLowerCase();
@@ -515,18 +577,19 @@ const categories = [
 					for (const post of postItems) {
 						const title = post.dataset.title ?? '';
 						const description = post.dataset.description ?? '';
-						const categories = post.dataset.categories ?? '';
+						const platform = post.dataset.platform ?? '';
 
 						const matchesSearch =
 							searchTerm === '' ||
 							title.includes(searchTerm) ||
 							description.includes(searchTerm) ||
-							categories.includes(searchTerm);
+							platform.includes(searchTerm);
 
-						const matchesCategory =
-							selectedCategory === '' || categories.split(' ').includes(selectedCategory);
+						const matchesFilters = Object.entries(selected).every(
+							([name, value]) => value === '' || (post.dataset[name] ?? '') === value,
+						);
 
-						const shouldShow = matchesSearch && matchesCategory;
+						const shouldShow = matchesSearch && matchesFilters;
 						post.hidden = !shouldShow;
 
 						if (shouldShow) visiblePosts++;
@@ -537,9 +600,12 @@ const categories = [
 
 				searchInput.addEventListener('input', filterPosts);
 
-				categoryFilter.addEventListener('category-change', (event) => {
-					if (event instanceof CustomEvent && typeof event.detail?.value === 'string') {
-						selectedCategory = event.detail.value;
+				document.addEventListener('filter-change', (event) => {
+					if (!(event instanceof CustomEvent)) return;
+
+					const { name, value } = event.detail ?? {};
+					if (typeof name === 'string' && typeof value === 'string') {
+						selected[name] = value;
 						filterPosts();
 					}
 				});

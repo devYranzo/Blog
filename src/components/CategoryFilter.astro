@@ -1,27 +1,32 @@
 ---
 import CategoryIcon from './CategoryIcon.astro';
-import { getCategory } from '../data/categories';
+import type { CategoryIcon as CategoryIconName } from '../data/categories';
 
-interface Props {
-	categoriesList: string[];
+export interface FilterOption {
+	value: string;
 	label: string;
-	allLabel: string;
+	icon: CategoryIconName;
+	color: string;
 }
 
-const {
-	categoriesList,
-	label,
-	allLabel,
-} = Astro.props;
+interface Props {
+	/** Identifies the filter in the `filter-change` event: platform, difficulty, os... */
+	name: string;
+	options: FilterOption[];
+	label: string;
+	allLabel: string;
+	allIcon?: CategoryIconName;
+}
 
-const allIcon = getCategory('all');
+const { name, options, label, allLabel, allIcon = 'tag' } = Astro.props;
 
-const getLabel = (category: string) => getCategory(category).label;
+const allColor = '107, 114, 128';
 ---
 
 <div
 	class="category-filter"
 	data-category-filter
+	data-filter-name={name}
 >
 	<button
 		type="button"
@@ -33,9 +38,9 @@ const getLabel = (category: string) => getCategory(category).label;
 		<span class="category-filter-current">
 			<span
 				class="category-filter-icon"
-				style={`--category-color: ${allIcon.color}`}
+				style={`--category-color: ${allColor}`}
 			>
-				<CategoryIcon icon={allIcon.icon} size={18} />
+				<CategoryIcon icon={allIcon} size={18} />
 			</span>
 
 			<span class="category-filter-label">
@@ -68,9 +73,9 @@ const getLabel = (category: string) => getCategory(category).label;
 		>
 			<span
 				class="category-option-icon"
-				style={`--category-color: ${allIcon.color}`}
+				style={`--category-color: ${allColor}`}
 			>
-				<CategoryIcon icon={allIcon.icon} size={17} />
+				<CategoryIcon icon={allIcon} size={17} />
 			</span>
 
 			<span class="category-option-label">
@@ -88,29 +93,27 @@ const getLabel = (category: string) => getCategory(category).label;
 		</button>
 
 		{
-			categoriesList.map((category) => {
-				const definition = getCategory(category);
-
+			options.map((option) => {
 				return (
 					<button
 						type="button"
 						class="category-option"
-						data-category-value={category}
+						data-category-value={option.value}
 						role="option"
 						aria-selected="false"
 					>
 						<span
 							class="category-option-icon"
-							style={`--category-color: ${definition.color}`}
+							style={`--category-color: ${option.color}`}
 						>
 							<CategoryIcon
-								icon={definition.icon}
+								icon={option.icon}
 								size={17}
 							/>
 						</span>
 
 						<span class="category-option-label">
-							{getLabel(category)}
+							{option.label}
 						</span>
 
 						<svg
@@ -129,7 +132,7 @@ const getLabel = (category: string) => getCategory(category).label;
 
 	<input
 		type="hidden"
-		name="category"
+		name={name}
 		value=""
 		data-category-input
 	/>
@@ -138,7 +141,7 @@ const getLabel = (category: string) => getCategory(category).label;
 <style>
 	.category-filter {
 		position: relative;
-		min-width: 180px;
+		min-width: 160px;
 	}
 
 	.category-filter-trigger {
@@ -396,14 +399,15 @@ const getLabel = (category: string) => getCategory(category).label;
 
 				filter.dispatchEvent(
 					new CustomEvent(
-						'category-change',
-						{
-							bubbles: true,
-							detail: {
-								value,
+							'filter-change',
+							{
+								bubbles: true,
+								detail: {
+									name: filter.dataset.filterName ?? '',
+									value,
+								},
 							},
-						},
-					),
+						),
 				);
 			});
 		}

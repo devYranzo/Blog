@@ -18,6 +18,7 @@ const {
 	heroImage,
 	platform,
 	difficulty,
+	os,
 } = Astro.props;
 
 ---
@@ -492,7 +493,7 @@ const {
 						<h1 class="article-title">{title}</h1>
 
 						<div class="article-badges">
-							<PostBadges platform={platform} difficulty={difficulty} size="md" />
+							<PostBadges platform={platform} os={os} difficulty={difficulty} size="md" />
 						</div>
 
 						<hr class="article-divider" />

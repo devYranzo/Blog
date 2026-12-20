@@ -5,6 +5,9 @@ export type CategoryIcon =
   | "server"
   | "rocket"
   | "architecture"
+  | "terminal"
+  | "windows"
+  | "bars"
   | "tag";
 
 export interface CategoryDefinition {

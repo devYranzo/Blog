@@ -3,6 +3,7 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 import { categoryKeys } from "./data/categories";
 import { difficultyKeys } from "./data/difficulty";
+import { osKeys } from "./data/os";
 
 const blog = defineCollection({
   // The URL of a post is /writeups/<path without extension>/,
@@ -21,6 +22,9 @@ const blog = defineCollection({
 
       // Optional. Must be a key of src/data/difficulty.ts.
       difficulty: z.enum(difficultyKeys).optional(),
+
+      // Optional. Operating system of the machine. Must be a key of src/data/os.ts.
+      os: z.enum(osKeys).optional(),
     }),
 });
 

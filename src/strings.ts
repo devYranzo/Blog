@@ -11,6 +11,8 @@ export const t = {
 
     search: "Search writeups...",
     allCategories: "All platforms",
+    allDifficulties: "All difficulties",
+    allSystems: "All systems",
     noPosts: "No writeups yet.",
     noResults: "No writeups match the current filters.",
 
