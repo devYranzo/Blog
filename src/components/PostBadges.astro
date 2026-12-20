@@ -49,7 +49,9 @@ const iconSize = size === 'md' ? 16 : 14;
 			class:list={['badge', 'difficulty', size]}
 			style={`--badge-color: ${level.color}`}
 		>
-			<span class="dot" aria-hidden="true" />
+			<span class="icon">
+				<CategoryIcon icon="bars" size={iconSize} />
+			</span>
 			<span>{level.label}</span>
 		</span>
 	)
@@ -93,13 +95,5 @@ const iconSize = size === 'md' ? 16 : 14;
 	/* Difficulty: neutral text + colored dot, readable in light and dark mode. */
 	.difficulty {
 		color: rgb(var(--gray-dark));
-	}
-
-	.dot {
-		width: 0.5rem;
-		height: 0.5rem;
-		flex-shrink: 0;
-		border-radius: 50%;
-		background: rgb(var(--badge-color));
 	}
 </style>
