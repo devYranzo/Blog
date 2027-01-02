@@ -1,0 +1,98 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+---
+
+<html lang="en">
+	<head>
+		<BaseHead
+			title="Legal"
+			description="Scope, purpose and terms of use of the writeups published on this blog."
+		/>
+	</head>
+
+	<body>
+		<Header />
+
+		<main class="fade-in">
+			<h1>Legal</h1>
+			<p class="intro">
+				Everything published here is for learning. Please read this before using any of it.
+			</p>
+
+			<h2>Isolated environments only</h2>
+			<p>
+				All techniques, commands and tools shown in these writeups were run against
+				intentionally vulnerable machines built for practice, such as those from CTF
+				platforms, inside isolated lab environments or the platform's own network. No
+				real system, person or organisation was targeted. IP addresses, users and
+				passwords that appear in the writeups belong to those practice machines.
+			</p>
+
+			<h2>Educational purpose</h2>
+			<p>
+				The goal is to document what I learn and to help others understand how
+				vulnerabilities work so they can be detected and fixed.
+			</p>
+
+			<h2>Authorised use</h2>
+			<p>
+				Do not use anything described here against systems you do not own or do not
+				have explicit written permission to test. Unauthorised access to computer
+				systems is a criminal offence in most countries. You are
+				solely responsible for how you use this information.
+			</p>
+
+			<h2>No warranty</h2>
+			<p>
+				The content is provided as is, without any guarantee that it is accurate, up to
+				date or safe to run. I accept no liability for damage resulting from its use.
+			</p>
+
+			<h2>Flags and third parties</h2>
+			<p>
+				Flag values are left out so the machines can still be solved. Platform names,
+				machine names, logos and images belong to their respective owners. This blog is
+				not affiliated with or endorsed by any of them.
+			</p>
+
+			<h2>Contact</h2>
+			<p>
+				If you own any of the content referenced here and want it corrected or removed,
+				<a href="mailto:enekoy21@gmail.com">get in touch</a>.
+			</p>
+		</main>
+
+		<Footer />
+	</body>
+</html>
+
+<style>
+	main {
+		width: min(100% - 3rem, 48rem);
+		margin-inline: auto;
+	}
+
+	h1 {
+		font-size: clamp(2.75rem, 7vw, 5.5rem);
+		line-height: 1;
+		letter-spacing: -0.035em;
+	}
+
+	.intro {
+		padding-bottom: 2rem;
+		color: var(--tenue);
+		font-size: 1.125rem;
+		border-bottom: 1px solid var(--linea);
+	}
+
+	h2 {
+		margin-top: 2.5rem;
+		font-size: 1.4rem;
+	}
+
+	p {
+		color: #c6cedb;
+	}
+</style>

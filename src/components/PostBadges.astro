@@ -64,7 +64,8 @@ const iconSize = size === 'md' ? 16 : 14;
 		gap: 0.35rem;
 		padding: 0.25rem 0.55rem;
 		border-radius: 999px;
-		background: rgba(var(--badge-color), 12%);
+		background: rgba(var(--badge-color), 10%);
+		border: 1px solid rgba(var(--badge-color), 25%);
 		font-size: 0.75rem;
 		font-weight: 600;
 		line-height: 1.2;
@@ -92,8 +93,8 @@ const iconSize = size === 'md' ? 16 : 14;
 		display: block;
 	}
 
-	/* Difficulty: neutral text + colored dot, readable in light and dark mode. */
+	/* Difficulty: neutral text + colored dot, readable on the dark background. */
 	.difficulty {
-		color: rgb(var(--gray-dark));
+		color: var(--texto);
 	}
 </style>

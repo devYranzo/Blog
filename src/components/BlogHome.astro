@@ -18,6 +18,8 @@ import { getOs, osKeys } from '../data/os';
 import FormattedDate from './FormattedDate.astro';
 import { t } from '../strings';
 
+const PAGE_SIZE = 6;
+
 const posts = (await getCollection('blog'))
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
@@ -41,384 +43,227 @@ const osOptions = osKeys
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 
 		<style>
-			main {
-				width: 1200px;
-				max-width: calc(100% - 2em);
-				margin: 0 auto;
-				padding: 8rem 0 5rem;
+			.page-title {
+				margin: 0;
+				font-size: clamp(2.75rem, 7vw, 5.5rem);
+				line-height: 1;
+				letter-spacing: -0.035em;
 			}
 
 			/* --------------------------------
-			 * Language selector + filters
+			 * Search + filters
 			 * -------------------------------- */
 
-			.blog-controls {
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				gap: 1rem;
-				margin-bottom: 1rem;
-				flex-wrap: wrap;
-			}
-
+			.blog-controls,
 			.filtros {
 				display: flex;
 				align-items: center;
-				gap: 1rem;
 				flex-wrap: wrap;
+				gap: 0.75rem;
+			}
+
+			.blog-controls {
+				justify-content: space-between;
+				margin-top: 2.5rem;
+				padding-bottom: 1.5rem;
+				font-size: 0.9rem;
+				border-bottom: 1px solid var(--linea);
 			}
 
 			.filter-form {
 				display: flex;
 				align-items: center;
 				gap: 0.5rem;
-				padding: 0.1rem 0.5rem;
-				font: inherit;
-				color: rgb(var(--gray-dark));
-				background: var(--background);
-				border: 1px solid rgb(var(--gray-light));
-				border-radius: 12px;
+				min-height: 2.75rem;
+				padding: 0 1rem;
+				color: var(--tenue);
+				border: 1px solid var(--linea);
+				border-radius: 999px;
+				transition: border-color 0.15s ease;
 			}
 
-			/* Solo aplica si en el futuro se usa un <select> nativo dentro de .filter-form */
-			.filter-form select {
-				font: inherit;
-				color: rgb(var(--gray-dark));
-				background: var(--background);
-				border: none;
-				outline: none;
-				cursor: pointer;
+			.filter-form:hover,
+			.filter-form:focus-within {
+				border-color: var(--acento);
 			}
 
 			.filter-form > svg {
-				width: 20px;
-				height: 20px;
-				fill: currentColor;
+				width: 18px;
+				height: 18px;
 				flex-shrink: 0;
 			}
 
-				.blog-controls > form {
-					margin-left: auto;
-				}
-
-				.search-input {
-					width: 220px;
+			.search-input {
+				width: 220px;
 				font: inherit;
-				color: rgb(var(--gray-dark));
-				background: var(--background);
+				color: var(--texto);
+				background: transparent;
 				border: none;
 				outline: none;
 			}
 
 			/* --------------------------------
-			 * Post grid
+			 * Post list
 			 * -------------------------------- */
 
 			.post-list {
-				display: grid;
-				grid-template-columns: repeat(2, minmax(0, 1fr));
-				gap: 2rem;
 				list-style: none;
 				margin: 0;
 				padding: 0;
 			}
 
 			.post-list li {
-				min-width: 0;
+				border-bottom: 1px solid var(--linea);
 			}
 
-			/* --------------------------------
-			 * Cards
-			 * -------------------------------- */
-
-			.post-card {
-				display: flex;
-				height: 100%;
-				overflow: hidden;
-				background: var(--background);
-				border: 1px solid rgb(var(--gray-light));
-				border-radius: 12px;
-				box-shadow:
-					0 2px 6px rgba(var(--gray), 8%),
-					0 8px 20px rgba(var(--gray), 10%);
-				transition:
-					transform 0.2s ease,
-					box-shadow 0.2s ease,
-					border-color 0.2s ease;
-			}
-
-			.post-card:hover {
-				transform: translateY(-4px);
-				border-color: rgba(var(--gray), 35%);
-				box-shadow: var(--box-shadow);
+			.post-list li[hidden] {
+				display: none;
 			}
 
 			.post-card a {
 				display: flex;
-				width: 100%;
+				align-items: center;
+				gap: 2.5rem;
+				padding: 2rem 0;
 				color: inherit;
 				text-decoration: none;
 			}
 
-			/* --------------------------------
-			 * Featured card
-			 * -------------------------------- */
-
-			.post-list li:first-child {
-				grid-column: 1 / -1;
-			}
-
-			.post-list li:first-child .post-card {
-				min-height: 360px;
-			}
-
-			.post-list li:first-child .post-card a {
-				align-items: stretch;
-			}
-
-			.post-list li:first-child .post-image {
-				width: 52%;
-				min-height: 360px;
-			}
-
-			.post-list li:first-child .post-content {
-				width: 48%;
-				justify-content: center;
-				padding: 3rem;
-			}
-
-			.post-list li:first-child .post-title {
-				font-size: 2.369rem;
-			}
-
-			/* --------------------------------
-			 * Regular cards
-			 * -------------------------------- */
-
-			.post-list li:not(:first-child) .post-card {
-				min-height: 260px;
-			}
-
-			.post-list li:not(:first-child) .post-image {
-				width: 42%;
-				min-height: 260px;
-			}
-
-			.post-list li:not(:first-child) .post-content {
-				width: 58%;
-				padding: 2rem;
-			}
-
-			/* --------------------------------
-			 * Images
-			 * -------------------------------- */
-
 			.post-image {
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				padding: 1rem;
-				background: rgb(var(--gray-light));
+				width: 18rem;
+				aspect-ratio: 16 / 10;
+				flex-shrink: 0;
 				overflow: hidden;
+				background: var(--superficie);
+				border: 1px solid var(--linea);
+				border-radius: 1rem;
 			}
 
 			.post-image img {
 				display: block;
 				width: 100%;
 				height: 100%;
-				max-height: 330px;
-				object-fit: contain;
-				border-radius: 12px;
-				filter: drop-shadow(5px 5px 5px var(--image-shadow));
-				transition: transform 0.3s ease;
+				object-fit: cover;
+				transition:
+					filter 0.5s ease,
+					transform 0.5s ease;
 			}
 
-			.post-card:hover .post-image img {
-				transform: scale(1.03);
-			}
+			@media (hover: hover) {
+				.post-image img {
+					filter: brightness(0.75) saturate(0.5);
+				}
 
-			/* --------------------------------
-			 * Card content
-			 * -------------------------------- */
+				.post-card a:is(:hover, :focus-visible) img {
+					filter: none;
+					transform: scale(1.05);
+				}
+			}
 
 			.post-content {
-				display: flex;
-				flex-direction: column;
-				justify-content: center;
 				min-width: 0;
 			}
 
+			.post-date {
+				margin: 0 0 0.25rem;
+				color: var(--acento);
+				font-size: 0.875rem;
+			}
+
 			.post-title {
-				margin: 0 0 0.75rem 0;
-				color: rgb(var(--black));
-				font-size: 1.563rem;
-				line-height: 1.2;
+				margin: 0;
+				transition: color 0.15s ease;
+			}
+
+			.post-card a:hover .post-title {
+				color: var(--acento);
 			}
 
 			.post-description {
-				margin: 0 0 1.5rem 0;
-				color: rgb(var(--gray-dark));
-				font-size: 1rem;
-				line-height: 1.6;
+				max-width: 40rem;
+				margin: 0.5rem 0 1rem;
+				color: var(--tenue);
 			}
-
-			.post-date {
-				display: flex;
-				align-items: center;
-				gap: 0.4rem;
-				margin: auto 0 0 0;
-				color: rgb(var(--gray));
-				font-size: 0.9rem;
-			}
-
-			.post-date svg {
-				width: 18px;
-				height: 18px;
-				fill: currentColor;
-				flex-shrink: 0;
-			}
-
-			.post-card:hover .post-title,
-			.post-card:hover .post-date {
-				color: rgb(var(--accent));
-			}
-
-			/* --------------------------------
-			 * Categories
-			 * -------------------------------- */
 
 			.post-categories {
 				display: flex;
 				flex-wrap: wrap;
-				gap: 0.4rem;
-				margin: 0 0 1rem 0;
+				gap: 0.5rem;
 			}
 
+			.pagination {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: center;
+				gap: 0.5rem;
+				margin-top: 2.5rem;
+			}
 
-			/* --------------------------------
-			 * Estados vacíos (sin posts / sin resultados de búsqueda)
-			 * -------------------------------- */
+			.pagination[hidden] {
+				display: none;
+			}
+
+			/* Buttons are created by the script, hence :global */
+			.pagination :global(button) {
+				min-width: 2.75rem;
+				height: 2.75rem;
+				padding: 0 1rem;
+				color: var(--texto);
+				font: inherit;
+				font-size: 0.875rem;
+				cursor: pointer;
+				background: transparent;
+				border: 1px solid var(--linea);
+				border-radius: 999px;
+				transition: border-color 0.15s ease;
+			}
+
+			.pagination :global(button:hover:not(:disabled)) {
+				border-color: var(--acento);
+			}
+
+			.pagination :global(button[aria-current]) {
+				color: var(--fondo);
+				background: var(--texto);
+				border-color: var(--texto);
+			}
+
+			.pagination :global(button:disabled) {
+				color: var(--tenue);
+				cursor: default;
+				opacity: 0.5;
+			}
 
 			.empty-state,
 			.no-results {
 				padding: 3rem 1rem;
 				text-align: center;
-				color: rgb(var(--gray));
-			}
-
-			/* --------------------------------
-			 * Cards without hero image (text only)
-			 * -------------------------------- */
-
-			.post-list li:is(:first-child, :not(:first-child)) .post-card.no-image {
-				min-height: 0;
-			}
-
-			.post-list li:is(:first-child, :not(:first-child)) .post-card.no-image .post-content {
-				width: 100%;
+				color: var(--tenue);
 			}
 
 			/* --------------------------------
 			 * Responsive
 			 * -------------------------------- */
 
-			@media (max-width: 900px) {
-				.post-list {
-					grid-template-columns: 1fr;
-				}
-
-				.post-list li:first-child {
-					grid-column: auto;
-				}
-
-				.post-list li:first-child .post-card,
-				.post-list li:not(:first-child) .post-card {
-					min-height: 280px;
-				}
-
-				.post-list li:first-child .post-image,
-				.post-list li:not(:first-child) .post-image {
-					width: 45%;
-					min-height: 280px;
-				}
-
-				.post-list li:first-child .post-content,
-				.post-list li:not(:first-child) .post-content {
-					width: 55%;
-					padding: 2rem;
-				}
-
-				.post-list li:first-child .post-title {
-					font-size: 2rem;
-				}
-			}
-
-			@media (max-width: 600px) {
-				main {
-					max-width: calc(100% - 1em);
-					padding: 6.5rem 0.5em 3rem;
-				}
-
-				.blog-controls {
-					align-items: stretch;
-					flex-direction: column;
-					margin-bottom: 1.5rem;
-				}
-
-					.blog-controls > form {
-						margin-left: 0;
-					}
-
-					.filtros {
-						width: 100%;
-						gap: 0.5rem;
-					}
-
-					.filtros .filter-form {
-						flex: 1 1 100%;
-					}
-
-					.search-input {
-						width: 100%;
-					}
-
-				.post-list {
-					gap: 1rem;
-				}
-
-				.post-list li:first-child .post-card,
-				.post-list li:not(:first-child) .post-card {
-					min-height: 0;
-				}
-
-				.post-list li:first-child .post-card a,
-				.post-list li:not(:first-child) .post-card a {
-					flex-direction: column;
-				}
-
-				.post-list li:first-child .post-image,
-				.post-list li:not(:first-child) .post-image {
+			@media (max-width: 720px) {
+				.filtros,
+				.blog-controls > form,
+				.filtros .filter-form {
 					width: 100%;
-					height: 240px;
-					min-height: 240px;
 				}
 
-				.post-list li:first-child .post-content,
-				.post-list li:not(:first-child) .post-content {
-					width: auto;
-					padding: 1.5rem;
+				.search-input {
+					width: 100%;
 				}
 
-				.post-list li:first-child .post-title {
-					font-size: 1.8rem;
+				.post-card a {
+					flex-direction: column;
+					align-items: stretch;
+					gap: 1.25rem;
 				}
 
-				.post-title {
-					font-size: 1.4rem;
-				}
-
-				.post-description {
-					font-size: 0.95rem;
+				.post-image {
+					width: 100%;
 				}
 			}
 		</style>
@@ -427,8 +272,10 @@ const osOptions = osKeys
 	<body>
 		<Header />
 
-		<main>
+		<main class="shell fade-in">
 			<section>
+				<h1 class="page-title">{t.blog.title}</h1>
+
 				<div class="blog-controls">
 					<div class="filtros">
 						{platformOptions.length > 0 && (
@@ -496,7 +343,7 @@ const osOptions = osKeys
 						<p class="empty-state">{t.blog.noPosts}</p>
 					) : (
 						<>
-							<ul class="post-list" id="post-list">
+							<ul class="post-list" id="post-list" data-page-size={PAGE_SIZE}>
 								{posts.map((post) => (
 									<li
 										data-title={post.data.title.toLowerCase()}
@@ -514,27 +361,19 @@ const osOptions = osKeys
 													)}
 
 												<div class="post-content">
+													<p class="post-date">
+														<FormattedDate date={post.data.pubDate} />
+													</p>
 													<h2 class="post-title">{post.data.title}</h2>
 													<p class="post-description">{post.data.description}</p>
 
 													<div class="post-categories">
-													<PostBadges
-													platform={post.data.platform}
-													os={post.data.os}
-													difficulty={post.data.difficulty}
-												/>
-												</div>
-
-													<p class="post-date">
-														<svg
-															xmlns="http://www.w3.org/2000/svg"
-															viewBox="0 -960 960 960"
-															aria-hidden="true"
-														>
-															<path d="M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-40q0-17 11.5-28.5T280-880t28.5 11.5T320-840v40h320v-40q0-17 11.5-28.5T680-880t28.5 11.5T720-840v40h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80zm0-80h560v-400H200zm0-480h560v-80H200zm0 0v-80z" />
-														</svg>
-														<FormattedDate date={post.data.pubDate} />
-													</p>
+														<PostBadges
+															platform={post.data.platform}
+															os={post.data.os}
+															difficulty={post.data.difficulty}
+														/>
+													</div>
 												</div>
 											</a>
 										</article>
@@ -545,6 +384,13 @@ const osOptions = osKeys
 							<p id="no-results" class="no-results" hidden>
 								{t.blog.noResults}
 							</p>
+
+							<nav
+								id="pagination"
+								class="pagination"
+								aria-label={t.blog.pagination}
+								hidden
+							/>
 						</>
 					)
 				}
@@ -554,14 +400,18 @@ const osOptions = osKeys
 		<Footer />
 
 		<script>
+			import { t } from '../strings';
+
 			const searchInput = document.querySelector('#blog-search');
 			const postList = document.querySelector<HTMLElement>('#post-list');
 			const noResults = document.querySelector<HTMLElement>('#no-results');
+			const pagination = document.querySelector<HTMLElement>('#pagination');
 
 			if (
 				!(searchInput instanceof HTMLInputElement) ||
 				!postList ||
-				!noResults
+				!noResults ||
+				!pagination
 			) {
 				// Sin post-list (0 posts) no hay nada que filtrar.
 			} else {
@@ -570,9 +420,51 @@ const osOptions = osKeys
 				// One entry per dropdown (the `name` prop of CategoryFilter = data-* attribute of the card).
 				const selected: Record<string, string> = { platform: '', difficulty: '', os: '' };
 
+				const pageSize = Number(postList.dataset.pageSize);
+				// ?page=N keeps the current page after going back from a writeup.
+				let page = Number(new URLSearchParams(location.search).get('page')) || 1;
+
+				const goTo = (target: number) => {
+					page = target;
+					filterPosts();
+					postList.scrollIntoView();
+					// The buttons are rebuilt: keep keyboard focus on the current page.
+					pagination.querySelector<HTMLButtonElement>('[aria-current]')?.focus({ preventScroll: true });
+				};
+
+				const pageButton = (label: string, target: number) => {
+					const button = document.createElement('button');
+					button.type = 'button';
+					button.textContent = label;
+					button.addEventListener('click', () => goTo(target));
+					return button;
+				};
+
+				const renderPagination = (totalPages: number) => {
+					pagination.hidden = totalPages < 2;
+
+					const previous = pageButton(t.blog.previous, page - 1);
+					previous.disabled = page === 1;
+					const next = pageButton(t.blog.next, page + 1);
+					next.disabled = page === totalPages;
+
+					const numbers = Array.from({ length: totalPages }, (_, i) => {
+						const button = pageButton(String(i + 1), i + 1);
+						if (i + 1 === page) button.setAttribute('aria-current', 'page');
+						return button;
+					});
+
+					pagination.replaceChildren(previous, ...numbers, next);
+
+					const url = new URL(location.href);
+					if (page > 1) url.searchParams.set('page', String(page));
+					else url.searchParams.delete('page');
+					history.replaceState(history.state, '', url);
+				};
+
 				const filterPosts = () => {
 					const searchTerm = searchInput.value.trim().toLowerCase();
-					let visiblePosts = 0;
+					const matches: HTMLLIElement[] = [];
 
 					for (const post of postItems) {
 						const title = post.dataset.title ?? '';
@@ -589,16 +481,25 @@ const osOptions = osKeys
 							([name, value]) => value === '' || (post.dataset[name] ?? '') === value,
 						);
 
-						const shouldShow = matchesSearch && matchesFilters;
-						post.hidden = !shouldShow;
-
-						if (shouldShow) visiblePosts++;
+						post.hidden = true;
+						if (matchesSearch && matchesFilters) matches.push(post);
 					}
 
-					noResults.hidden = visiblePosts > 0;
+					const totalPages = Math.max(1, Math.ceil(matches.length / pageSize));
+					page = Math.min(Math.max(1, Math.trunc(page)), totalPages);
+
+					for (const post of matches.slice((page - 1) * pageSize, page * pageSize)) {
+						post.hidden = false;
+					}
+
+					noResults.hidden = matches.length > 0;
+					renderPagination(totalPages);
 				};
 
-				searchInput.addEventListener('input', filterPosts);
+				searchInput.addEventListener('input', () => {
+					page = 1;
+					filterPosts();
+				});
 
 				document.addEventListener('filter-change', (event) => {
 					if (!(event instanceof CustomEvent)) return;
@@ -606,9 +507,12 @@ const osOptions = osKeys
 					const { name, value } = event.detail ?? {};
 					if (typeof name === 'string' && typeof value === 'string') {
 						selected[name] = value;
+						page = 1;
 						filterPosts();
 					}
 				});
+
+				filterPosts();
 			}
 		</script>
 	</body>

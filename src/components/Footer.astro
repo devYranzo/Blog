@@ -3,12 +3,46 @@ const today = new Date();
 ---
 
 <footer>
-	&copy; {today.getFullYear()} devYranzo. All rights reserved.
+	<div class="shell">
+		<p>&copy; {today.getFullYear()} devYranzo</p>
+		<nav>
+			<a href="/legal/">Legal</a>
+			<a href="https://www.enekoyranzo.dev">Portfolio</a>
+		</nav>
+	</div>
 </footer>
+
 <style>
 	footer {
-		background: rgb(var(--gray-gradient));
-		color: rgb(var(--gray));
-		text-align: center;
+		padding: 2.5rem 0;
+		color: var(--tenue);
+		font-size: 0.875rem;
+		border-top: 1px solid var(--linea);
+	}
+
+	div {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+
+	nav {
+		display: flex;
+		gap: 1.5rem;
+	}
+
+	p {
+		margin: 0;
+	}
+
+	a {
+		color: inherit;
+		text-decoration: none;
+		transition: color 0.15s ease;
+	}
+
+	a:hover {
+		color: var(--texto);
 	}
 </style>

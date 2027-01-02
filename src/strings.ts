@@ -1,10 +1,12 @@
 export const t = {
   nav: {
     home: "Home",
-    about: "About",
+    about: "About Me",
+    legal: "Legal",
   },
 
   blog: {
+    title: "Writeups",
     back: "Back",
     backToTop: "Back to top",
     updated: "Updated",
@@ -15,6 +17,10 @@ export const t = {
     allSystems: "All systems",
     noPosts: "No writeups yet.",
     noResults: "No writeups match the current filters.",
+
+    pagination: "Writeup pages",
+    previous: "Previous",
+    next: "Next",
 
     copy: "Copy",
     copied: "Copied!",

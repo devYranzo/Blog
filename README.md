@@ -10,6 +10,14 @@ CTF writeups and cybersecurity notes, built with [Astro](https://astro.build). E
 
 Platform, OS and difficulty are shown as badges on the cards and in the writeup header. `heroImage` is optional; cards without one render as text-only.
 
+## Design
+
+Colors and fonts mirror the portfolio (enekoyranzo.dev). The tokens live at the top of `src/styles/global.css`. Dark theme only; the single animation is a CSS fade in, disabled with "reduce motion".
+
+## Pagination and legal page
+
+The home page shows `PAGE_SIZE` writeups per page (6, in `src/components/BlogHome.astro`). The legal notice is `src/pages/legal.astro`.
+
 ## Code blocks
 
 Every code block gets a copy button. Syntax colors are CSS variables (`--astro-code-*`) at the bottom of `src/styles/global.css`; edit them there to recolor code.

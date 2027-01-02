@@ -9,19 +9,12 @@ const isExternal =
 	typeof href === 'string' &&
 	(href.startsWith('http://') || href.startsWith('https://'));
 
-const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, '');
-
-const normalizedPathname =
-	pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
-
-const normalizedHref =
-	typeof href === 'string' && href.length > 1
-		? href.replace(/\/$/, '')
-		: href;
+const normalize = (path: string) => path.replace(/\/$/, '') || '/';
 
 const isActive =
 	!isExternal &&
-	normalizedHref === normalizedPathname;
+	typeof href === 'string' &&
+	normalize(href) === normalize(Astro.url.pathname);
 
 ---
 
@@ -34,14 +27,3 @@ const isActive =
 	<slot />
 </a>
 
-<style>
-	a {
-		display: inline-block;
-		text-decoration: none;
-	}
-
-	a.active {
-		font-weight: bolder;
-		text-decoration: underline;
-	}
-</style>
